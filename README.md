@@ -103,7 +103,7 @@ As of writing, personal Github accounts receive 120 free core hours per month fo
 
 Once you have cloned the repository locally or once your Codespace has started, from the root traderX directory, set a database password (at least 12 characters, not `sa`) in an untracked `.env` file and run
 ```
-echo "DATABASE_DBPASS=$(openssl rand -hex 16)" > .env
+grep -qs '^DATABASE_DBPASS=' .env || (umask 077; echo "DATABASE_DBPASS=$(openssl rand -hex 16)" >> .env)
 docker compose up
 ```
 The database is only reachable from the other containers; its ports are not published on the host.
@@ -189,7 +189,7 @@ This command will build and start all locally built applications and deploy them
 
 ```
 cd ./gitops/local/
-echo "DATABASE_DBPASS=$(openssl rand -hex 16)" > traderx/database.env
+[ -f traderx/database.env ] || (umask 077; echo "DATABASE_DBPASS=$(openssl rand -hex 16)" > traderx/database.env)
 tilt up
 ```
 
