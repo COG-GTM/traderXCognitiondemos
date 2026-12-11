@@ -91,7 +91,9 @@ if [ -f "$JAR" ] && command -v java >/dev/null; then
     for _ in $(seq 1 60); do shell "$HOST_IP" "$STRONG_PASS" | grep -q '^[0-9]' && break; sleep 1; done
     shell "$HOST_IP" "$STRONG_PASS" | grep -q '^[0-9]' && pass "network client ($HOST_IP) with the configured password connects when DATABASE_BIND_ADDRESS=0.0.0.0" || fail "network client cannot connect when DATABASE_BIND_ADDRESS=0.0.0.0: $(tail -5 "$WORK/server-net.log")"
     shell "$HOST_IP" sa | grep -qi 'Wrong user name or password' && pass "sa/sa login from the network is rejected" || fail "sa/sa login from the network was not rejected"
-    curl -s "http://$HOST_IP:$((PORT + 1))/" | grep -qi "remote connections.*disabled" && pass "web console refuses network clients even with saved webAllowOthers=true" || fail "web console accepted a network client"
+    web=""
+    for _ in $(seq 1 30); do web="$(curl -s -m 5 "http://$HOST_IP:$((PORT + 1))/" | tr -s '\n' ' ')"; [ -n "$web" ] && break; sleep 1; done
+    echo "$web" | grep -qi "remote connections.*disabled" && pass "web console refuses network clients even with saved webAllowOthers=true" || fail "web console did not refuse a network client: $(echo "$web" | sed 's/<[^>]*>//g' | head -c 300)"
     kill -- -"$SERVER_PID" 2>/dev/null; SERVER_PID=
   fi
 else
