@@ -61,6 +61,7 @@ echo "$db_block" | grep -qE 'DATABASE_DBPASS=\$\{DATABASE_DBPASS:\?' && pass "do
 ### Services must not fall back to the sa password
 for svc in account-service position-service trade-processor; do
   grep -q 'DATABASE_DBPASS:sa' "$REPO_ROOT/$svc/src/main/resources/application.properties" && fail "$svc defaults DATABASE_DBPASS to sa" || pass "$svc has no default database password"
+  awk -v s="  $svc:" '$0==s{f=1; next} /^  [a-zA-Z]/{f=0} f' "$REPO_ROOT/docker-compose.yml" | grep -qE 'DATABASE_DBPASS=\$\{DATABASE_DBPASS:\?' && pass "docker-compose passes DATABASE_DBPASS to $svc" || fail "docker-compose does not pass DATABASE_DBPASS to $svc"
 done
 
 ### Integration: start the real H2 server and attempt the exploit
