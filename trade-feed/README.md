@@ -24,7 +24,7 @@ export TRADE_FEED_TRADE_SERVICE_TOKEN=$(openssl rand -hex 32)
 export TRADE_FEED_TRADE_PROCESSOR_TOKEN=$(openssl rand -hex 32)
 # Optional: override the default allowed browser origins
 # export TRADE_FEED_ALLOWED_ORIGINS=http://localhost:8080,http://localhost:18093,http://localhost:18094
-npm ci
+npm install
 npm run start
 ```
 
