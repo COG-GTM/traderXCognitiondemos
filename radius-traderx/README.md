@@ -20,15 +20,16 @@ rad init
 
 To deploy and run the app in your local environment:
 ```bash
-rad run traderx.bicep
+rad run app.bicep -p tradeServiceFeedToken=$(openssl rand -hex 32) -p tradeProcessorFeedToken=$(openssl rand -hex 32)
 ```
+> `tradeServiceFeedToken` and `tradeProcessorFeedToken` are required `@secure()` parameters: the two distinct trade-feed service tokens.
 
 If you have an Azure environment set up, you can deploy the app there as well (in this example the Azure environment is associated with the `prod-azure` workspace):
 ```bash
-rad deploy traderx.bicep -w prod-azure
+rad deploy app.bicep -w prod-azure -p tradeServiceFeedToken=$(openssl rand -hex 32) -p tradeProcessorFeedToken=$(openssl rand -hex 32)
 ```
 
 If you have an AWS environment set up, you can deploy the app there as well (in this example the AWS environment is associated with the `prod-aws` workspace):
 ```bash
-rad deploy traderx.bicep -w prod-aws
+rad deploy app.bicep -w prod-aws -p tradeServiceFeedToken=$(openssl rand -hex 32) -p tradeProcessorFeedToken=$(openssl rand -hex 32)
 ```

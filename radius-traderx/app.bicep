@@ -3,6 +3,14 @@ extension radius
 // Parameters
 param application string
 
+@secure()
+@description('trade-feed token for trade-service (openssl rand -hex 32)')
+param tradeServiceFeedToken string
+
+@secure()
+@description('trade-feed token for trade-processor (openssl rand -hex 32)')
+param tradeProcessorFeedToken string
+
 resource database 'Applications.Core/containers@2023-10-01-preview' = {
   name: 'database'
   properties: {
@@ -48,6 +56,14 @@ resource tradefeed 'Applications.Core/containers@2023-10-01-preview' = {
       ports: {
         web: {
           containerPort: 18086
+        }
+      }
+      env: {
+        TRADE_FEED_TRADE_SERVICE_TOKEN: {
+          value: tradeServiceFeedToken
+        }
+        TRADE_FEED_TRADE_PROCESSOR_TOKEN: {
+          value: tradeProcessorFeedToken
         }
       }
     }
@@ -152,6 +168,9 @@ resource tradeservice 'Applications.Core/containers@2023-10-01-preview' = {
         TRADE_FEED_HOST: {
           value: tradefeed.name
         }
+        TRADE_FEED_SERVICE_TOKEN: {
+          value: tradeServiceFeedToken
+        }
       }
     }
     connections: {
@@ -191,6 +210,9 @@ resource tradeprocessor 'Applications.Core/containers@2023-10-01-preview' = {
         }
         TRADE_FEED_HOST: {
           value: tradefeed.name
+        }
+        TRADE_FEED_SERVICE_TOKEN: {
+          value: tradeProcessorFeedToken
         }
       }
     }

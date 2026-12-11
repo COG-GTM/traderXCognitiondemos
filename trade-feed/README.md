@@ -8,9 +8,9 @@ This is a simple pub-sub server, meant to be swapped out by your preferred messa
 
 This is not intended to be secure or extremely-high-performance in this simple implementation, but it does the job.
 
-Publish command sends in a JSON object with {topic:'string', payload: object // or message:string} Subscribe/Unsubscribe comes with a string topic.
+Publish command sends in a JSON object with {topic:'string', type:'string' (e.g. 'TradeOrder', 'Trade', 'Position'), payload: object}; the topic and type must be allowed for the authenticated service. Subscribe/Unsubscribe comes with a string topic.
 
-NOTE: This also broadcasts to the '*' topic to allow a global inspector ui to see all traffic. (subscribers of that and the messages' topic will only get one copy)
+NOTE: Connections are authenticated. A client that presents a valid service token (in the Socket.IO handshake `auth.token`) acts as `trade-service` or `trade-processor`; a client with no token is a read-only viewer limited to `/accounts/<id>/trades` and `/accounts/<id>/positions`. Only trade-service may publish orders on `/trades`, and only trade-processor may publish trade/position updates. Connections are only accepted from the origins in `TRADE_FEED_ALLOWED_ORIGINS`.
 
 ## Developing Locally
 
@@ -19,7 +19,12 @@ Spin up a local environment to see your changes live (optional, but encouraged)
 ```shell
 cd trade-feed (this directory)
 # Default port is 18086 (Controlled with the `TRADE_FEED_PORT` environment variable)
-npm ci
+# Two distinct service tokens (>= 32 chars) are required; the server will not start without them:
+export TRADE_FEED_TRADE_SERVICE_TOKEN=$(openssl rand -hex 32)
+export TRADE_FEED_TRADE_PROCESSOR_TOKEN=$(openssl rand -hex 32)
+# Optional: override the default allowed browser origins
+# export TRADE_FEED_ALLOWED_ORIGINS=http://localhost:8080,http://localhost:18093,http://localhost:18094
+npm install
 npm run start
 ```
 
