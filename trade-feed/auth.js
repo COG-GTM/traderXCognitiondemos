@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 
-const ACCOUNT_TOPIC = /^\/accounts\/[0-9]{1,10}\/(trades|positions)$/;
+const ACCOUNT_TOPIC = /^\/accounts\/-?[0-9]{1,10}\/(trades|positions)$/;
 
 // Service identities, the env var holding each one's token, and the topics/types each may use.
 const SERVICES = {
@@ -12,15 +12,15 @@ const SERVICES = {
   'trade-processor': {
     tokenEnv: 'TRADE_FEED_TRADE_PROCESSOR_TOKEN',
     publish: [
-      { topic: /^\/accounts\/[0-9]{1,10}\/trades$/, type: 'Trade' },
-      { topic: /^\/accounts\/[0-9]{1,10}\/positions$/, type: 'Position' }
+      { topic: /^\/accounts\/-?[0-9]{1,10}\/trades$/, type: 'Trade' },
+      { topic: /^\/accounts\/-?[0-9]{1,10}\/positions$/, type: 'Position' }
     ],
     subscribe: [/^\/trades$/]
   }
 };
 
 const MIN_TOKEN_LENGTH = 32;
-const DEFAULT_ALLOWED_ORIGINS = 'http://localhost:8080,http://localhost:18093';
+const DEFAULT_ALLOWED_ORIGINS = 'http://localhost:8080,http://localhost:18093,http://localhost:18094';
 
 function loadConfig(env) {
   const serviceTokens = new Map();

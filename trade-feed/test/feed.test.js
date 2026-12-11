@@ -169,6 +169,23 @@ test('happy path: trade-service order reaches trade-processor and its updates re
   assert.deepStrictEqual(uiSeen[0].payload, trade.payload);
 });
 
+test('a malformed subscribe topic is rejected without crashing the server', async () => {
+  const attacker = client();
+  await connected(attacker);
+  assert.deepStrictEqual(await emit(attacker, 'subscribe', { toString() { throw new Error('boom'); } }), { ok: false, message: 'forbidden' });
+  assert.deepStrictEqual(await emit(attacker, 'publish', 42), { ok: false, message: 'forbidden' });
+  // The server is still alive and still enforcing auth.
+  const viewer = client();
+  await connected(viewer);
+  assert.deepStrictEqual(await emit(viewer, 'subscribe', '/accounts/22214/trades'), { ok: true });
+});
+
+test('a viewer may subscribe to a negative account id', async () => {
+  const viewer = client();
+  await connected(viewer);
+  assert.deepStrictEqual(await emit(viewer, 'subscribe', '/accounts/-100/positions'), { ok: true });
+});
+
 for (const [name, env] of [
   ['no service tokens', {}],
   ['identical service tokens', { TRADE_FEED_TRADE_SERVICE_TOKEN: TRADE_SERVICE_TOKEN, TRADE_FEED_TRADE_PROCESSOR_TOKEN: TRADE_SERVICE_TOKEN }]

@@ -75,7 +75,7 @@ function createServer(config) {
     log.info(`New Connection from ${socket.id} as ${identity.name}`);
     socket.on(SUBSCRIBE, (topic, callback) => {
       if (!canSubscribe(identity, topic)) {
-        log.warn(`Denied subscribe ${topic} for ${identity.name} (${socket.id})`);
+        log.warn(`Denied subscribe ${typeof topic === 'string' ? topic : typeof topic} for ${identity.name} (${socket.id})`);
         return reply(callback, false, 'forbidden');
       }
       log.info(`Subscribe ${topic}`);
@@ -92,7 +92,8 @@ function createServer(config) {
     });
     socket.on(PUBLISH, (data, callback) => {
       if (!canPublish(identity, data)) {
-        log.warn(`Denied publish to ${data && data.topic} for ${identity.name} (${socket.id})`);
+        const deniedTopic = data && typeof data.topic === 'string' ? data.topic : 'non-string';
+        log.warn(`Denied publish to ${deniedTopic} for ${identity.name} (${socket.id})`);
         return reply(callback, false, 'forbidden');
       }
       // The sender is the authenticated identity, never a client-supplied value.
