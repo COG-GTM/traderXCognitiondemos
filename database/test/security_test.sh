@@ -84,38 +84,36 @@ if [ -f "$JAR" ] && command -v java >/dev/null; then
   kill -- -"$SERVER_PID" 2>/dev/null; SERVER_PID=
 
   # Compose/Kubernetes mode: other containers on the private network must still connect with the configured password
-  if [ -n "$HOST_IP" ]; then
-    PORT=$((PORT + 2))
-    WEB_IPS="$(hostname -I | tr ' ' '\n' | grep -E '^[0-9]+(\.[0-9]+){3}$')"
-    WEB_NAMES="$(echo $WEB_IPS | tr ' ' ',')"
+  web_get() {
+    local w=""
+    for _ in $(seq 1 30); do w="$(curl -s -m 5 "http://$1:$2/" | tr -s '\n' ' ')"; [ -n "$w" ] && break; sleep 1; done
+    echo "$w"
+  }
+  PORT=$((PORT + 2))
+  WEB_IPS="$(hostname -I 2>/dev/null | tr ' ' '\n' | grep -E '^[0-9]+(\.[0-9]+){3}$')"
+  WEB_NAMES="$(echo $WEB_IPS | tr ' ' ',')"
+  # H2 treats clients from the address the hostname resolves to as local; pick a host address a plain console sees as remote
+  REMOTE_IP=""
+  if [ -n "$WEB_IPS" ]; then
+    (exec setsid java -Dh2.bindAddress=0.0.0.0 -jar "$JAR" -web -webPort $((PORT + 3)) -webExternalNames "$WEB_NAMES" -properties null > /dev/null 2>&1) &
+    CTL_PID=$!
+    for ip in $WEB_IPS; do web_get "$ip" $((PORT + 3)) | grep -qi "remote connections.*disabled" && { REMOTE_IP="$ip"; break; }; done
+    kill -- -"$CTL_PID" 2>/dev/null
+  fi
+  if [ -n "$REMOTE_IP" ]; then
     mkdir -p "$WORK/home" && echo 'webAllowOthers=true' > "$WORK/home/.h2.server.properties"
     (cd "$DB_DIR" && JAVA_TOOL_OPTIONS="-Duser.home=$WORK/home" DATABASE_WEB_HOSTNAMES="$WEB_NAMES" DATABASE_H2JAR="$JAR" DATABASE_DBPASS="$STRONG_PASS" DATABASE_DATA_DIR="$WORK/real-net" DATABASE_BIND_ADDRESS=0.0.0.0 \
       DATABASE_TCP_PORT=$PORT DATABASE_WEB_PORT=$((PORT + 1)) exec setsid bash ./run.sh > "$WORK/server-net.log" 2>&1) &
     SERVER_PID=$!
-    for _ in $(seq 1 60); do shell "$HOST_IP" "$STRONG_PASS" | grep -q '^[0-9]' && break; sleep 1; done
-    shell "$HOST_IP" "$STRONG_PASS" | grep -q '^[0-9]' && pass "network client ($HOST_IP) with the configured password connects when DATABASE_BIND_ADDRESS=0.0.0.0" || fail "network client cannot connect when DATABASE_BIND_ADDRESS=0.0.0.0: $(tail -5 "$WORK/server-net.log")"
-    shell "$HOST_IP" sa | grep -qi 'Wrong user name or password' && pass "sa/sa login from the network is rejected" || fail "sa/sa login from the network was not rejected"
-    web_get() {
-      local w=""
-      for _ in $(seq 1 30); do w="$(curl -s -m 5 "http://$1:$2/" | tr -s '\n' ' ')"; [ -n "$w" ] && break; sleep 1; done
-      echo "$w"
-    }
-    # H2 treats clients from the address the hostname resolves to as local; use a host address a plain console sees as remote
-    (exec setsid java -Dh2.bindAddress=0.0.0.0 -jar "$JAR" -web -webPort $((PORT + 3)) -webExternalNames "$WEB_NAMES" -properties null > /dev/null 2>&1) &
-    CTL_PID=$!
-    WEB_IP=""
-    for ip in $WEB_IPS; do web_get "$ip" $((PORT + 3)) | grep -qi "remote connections.*disabled" && { WEB_IP="$ip"; break; }; done
-    kill -- -"$CTL_PID" 2>/dev/null
-    if [ -n "$WEB_IP" ]; then
-      web="$(web_get "$WEB_IP" $((PORT + 1)))"
-      echo "$web" | grep -qi "remote connections.*disabled" && pass "web console refuses network clients ($WEB_IP) even with saved webAllowOthers=true" || fail "web console did not refuse a network client ($WEB_IP): $(echo "$web" | sed 's/<[^>]*>//g' | head -c 300)"
-    else
-      msg="web console network check (H2 treats every host address as local: $(echo $WEB_IPS))"
-      [ -n "${REQUIRE_WEB_NETWORK_CHECK:-}" ] && fail "$msg" || echo "SKIP: $msg"
-    fi
+    for _ in $(seq 1 60); do shell 127.0.0.1 "$STRONG_PASS" | grep -q '^[0-9]' && break; sleep 1; done
+    shell "$REMOTE_IP" "$STRONG_PASS" | grep -q '^[0-9]' && pass "network client ($REMOTE_IP) with the configured password connects when DATABASE_BIND_ADDRESS=0.0.0.0" || fail "network client ($REMOTE_IP) cannot connect when DATABASE_BIND_ADDRESS=0.0.0.0: $(tail -5 "$WORK/server-net.log")"
+    shell "$REMOTE_IP" sa | grep -qi 'Wrong user name or password' && pass "sa/sa login from the network is rejected" || fail "sa/sa login from the network was not rejected"
+    web="$(web_get "$REMOTE_IP" $((PORT + 1)))"
+    echo "$web" | grep -qi "remote connections.*disabled" && pass "web console refuses network clients ($REMOTE_IP) even with saved webAllowOthers=true" || fail "web console did not refuse a network client ($REMOTE_IP): $(echo "$web" | sed 's/<[^>]*>//g' | head -c 300)"
     kill -- -"$SERVER_PID" 2>/dev/null; SERVER_PID=
   else
-    [ -n "${REQUIRE_WEB_NETWORK_CHECK:-}" ] && fail "network checks (no non-loopback host address)" || echo "SKIP: network checks (no non-loopback host address)"
+    msg="network client checks (H2 treats every host address as local: $(echo $WEB_IPS))"
+    [ -n "${REQUIRE_WEB_NETWORK_CHECK:-}" ] && fail "$msg" || echo "SKIP: $msg"
   fi
 else
   msg="integration checks (no H2 jar at $JAR or no java; run ./gradlew build in database/)"
