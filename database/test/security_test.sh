@@ -44,6 +44,7 @@ server_args="$(grep -- '-tcp' "$WORK/args")"
 echo "$server_args" | grep -q -- '-Dh2.bindAddress=127.0.0.1' && pass "listeners bind to 127.0.0.1 by default" || fail "listeners do not bind to 127.0.0.1 by default: $server_args"
 echo "$server_args" | grep -q -- 'AllowOthers' && fail "AllowOthers flag present by default: $server_args" || pass "no AllowOthers flags by default"
 echo "$server_args" | grep -qE -- '(^| )-pg( |$)' && fail "PG listener started" || pass "PG listener not started"
+echo "$server_args" | grep -q -- '-properties null' && pass "saved H2 console settings are ignored" || fail "saved H2 console settings (e.g. webAllowOthers=true) are loaded: $server_args"
 grep -q -- "-password sa\b" "$WORK/args" && fail "schema script run with sa password" || pass "schema script uses DATABASE_DBPASS"
 
 ### run.sh listener flags (internal container network)
@@ -91,9 +92,18 @@ if [ -f "$JAR" ] && command -v java >/dev/null; then
     for _ in $(seq 1 60); do shell "$HOST_IP" "$STRONG_PASS" | grep -q '^[0-9]' && break; sleep 1; done
     shell "$HOST_IP" "$STRONG_PASS" | grep -q '^[0-9]' && pass "network client ($HOST_IP) with the configured password connects when DATABASE_BIND_ADDRESS=0.0.0.0" || fail "network client cannot connect when DATABASE_BIND_ADDRESS=0.0.0.0: $(tail -5 "$WORK/server-net.log")"
     shell "$HOST_IP" sa | grep -qi 'Wrong user name or password' && pass "sa/sa login from the network is rejected" || fail "sa/sa login from the network was not rejected"
-    web=""
-    for _ in $(seq 1 30); do web="$(curl -s -m 5 "http://$HOST_IP:$((PORT + 1))/" | tr -s '\n' ' ')"; [ -n "$web" ] && break; sleep 1; done
-    echo "$web" | grep -qi "remote connections.*disabled" && pass "web console refuses network clients even with saved webAllowOthers=true" || fail "web console did not refuse a network client: $(echo "$web" | sed 's/<[^>]*>//g' | head -c 300)"
+    web_get() { local w=""; for _ in $(seq 1 30); do w="$(curl -s -m 5 "http://$HOST_IP:$1/" | tr -s '\n' ' ')"; [ -n "$w" ] && break; sleep 1; done; echo "$w"; }
+    # H2 treats clients from the machine's own addresses as local; only assert when a plain console sees $HOST_IP as remote
+    (exec setsid java -Dh2.bindAddress=0.0.0.0 -jar "$JAR" -web -webPort $((PORT + 3)) -webExternalNames "$HOST_IP" -properties null > /dev/null 2>&1) &
+    CTL_PID=$!
+    ctl="$(web_get $((PORT + 3)))"
+    kill -- -"$CTL_PID" 2>/dev/null
+    if echo "$ctl" | grep -qi "remote connections.*disabled"; then
+      web="$(web_get $((PORT + 1)))"
+      echo "$web" | grep -qi "remote connections.*disabled" && pass "web console refuses network clients even with saved webAllowOthers=true" || fail "web console did not refuse a network client: $(echo "$web" | sed 's/<[^>]*>//g' | head -c 300)"
+    else
+      echo "SKIP: web console network check (H2 treats $HOST_IP as a local address on this machine)"
+    fi
     kill -- -"$SERVER_PID" 2>/dev/null; SERVER_PID=
   fi
 else
