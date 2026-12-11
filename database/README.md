@@ -6,24 +6,29 @@
 
 This is designed to play the role of a SQL database that runs standalone as part of an example environment. The other processes in this environment interact with this via SQL / JDBC drivers and therefore this component can be swapped out in other iterations of this environment and replaced with a robust and productionizable RDBMS.
 
-This uses H2 Java-based database as a standalone server, has NO authentication by default, and initializes with an empty SQL schema every time it is started.
+This uses H2 Java-based database as a standalone server and initializes with an empty SQL schema every time it is started.
+
+## Credentials
+The username comes from `$DATABASE_DBUSER` (default `sa`). The password comes from `$DATABASE_DBPASS`, which has no default: `run.sh` refuses to start if it is unset, shorter than 12 characters, `sa`, or equal to the username. Supply it from a secret (for docker compose, set it in an untracked `.env` file next to `docker-compose.yml`; for Kubernetes, see `gitops/local/traderx/database.env.example`). The services that use the database (account-service, position-service, trade-processor) read the same `$DATABASE_DBPASS`.
+
+## Network exposure
+The listeners bind to `$DATABASE_BIND_ADDRESS`, which defaults to `127.0.0.1`, so only local clients can connect. The PostgreSQL listener is not started, and the web console only accepts local connections. In docker compose and Kubernetes the database is reachable only from the internal network: `DATABASE_BIND_ADDRESS=0.0.0.0` is set there so the other services can reach the TCP listener, and no database port is published on the host.
 
 ## Default Port Numbers
 | Protocol | Port Number |
 | :--- | :--- |
 | TCP | 18082 |
-| PG | 18083 |
 | HTTP | 18084 |
  
 ## Connecting to this database remotely
-You can use the `$DATABASE_TCP_PORT`  or `$DATABASE_PG_PORT` and the database URL in JDBC is `jdbc:h2:./_data/traderx`
+You can use the `$DATABASE_TCP_PORT` and the database URL in JDBC is `jdbc:h2:./_data/traderx`
 
-The default username and password are both *sa*
+Log in with `$DATABASE_DBUSER` / `$DATABASE_DBPASS`.
 
 ## Connecting to the web console
-You can use the `$DATABASE_HTTP_PORT`  or `$DATABASE_PG_PORT` and the database URL in JDBC is `jdbc:h2:traderx` (This is because -baseDir is already set to ./_data) - NOTE you will have to change the default setting in the web console which often uses a home directory path. 
+You can use the `$DATABASE_WEB_PORT` (local connections only) and the database URL in JDBC is `jdbc:h2:traderx` (This is because -baseDir is already set to ./_data) - NOTE you will have to change the default setting in the web console which often uses a home directory path. 
 
-The default username and password are both `sa`
+Log in with `$DATABASE_DBUSER` / `$DATABASE_DBPASS`.
 
 The database you want to use in the H2 GUI is `./traderx` (This may not be the default listed in the GUI)
 
@@ -47,8 +52,9 @@ This is desinged to run on Linux but can easily run on Windows as well. It launc
 
 Currently the run script has environment variables defined for versions of H2 and common ports. These should be altered (or made configurable outside the script) as the environment matures.
 
-To launch, all that should be needed is running:
+To launch, set the password and run the script:
 ```shell
+$> export DATABASE_DBPASS='<a strong password>'
 $> run.sh
 ```
 
@@ -66,10 +72,9 @@ You will see the following output
 ```
 
 Runing startup script
-Web Console server running at http://[your IP]:18084 (others can connect)
+Web Console server running at http://127.0.0.1:18084 (only local connections)
 finished startup script
-TCP server running at tcp://[your IP]:18082 (others can connect)
-PG server running at pg://[your IP]:18083 (others can connect)
+TCP server running at tcp://127.0.0.1:18082 (only local connections)
 ```
 
 On my windows PC, it actually doesn't work with the public IP address. Just change the above URLs/Host Addresses to use `localhost`  and they work fine.
@@ -81,5 +86,5 @@ Example: http://localhost:18084
 
 1. Visit http://localhost:18084 or whatever port you run your service on
 2. You should see a web console, prompting you for a username, password, and JDBC URL - Values might not be auto-populated correctly
-3. Username and password should both be `sa` and the JDBC URL should be `jdbc:h2:./traderx` and the Driver should be `Generic H2 Embedded`
+3. Username and password are `$DATABASE_DBUSER` / `$DATABASE_DBPASS`, and the JDBC URL should be `jdbc:h2:./traderx` and the Driver should be `Generic H2 Embedded`
 4. Click `Connect`
