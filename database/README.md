@@ -21,7 +21,7 @@ The listeners bind to `$DATABASE_BIND_ADDRESS`, which defaults to `127.0.0.1`, s
 | HTTP | 18084 |
  
 ## Connecting to this database remotely
-You can use the `$DATABASE_TCP_PORT` and the database URL in JDBC is `jdbc:h2:./_data/traderx`
+The TCP listener binds to `127.0.0.1` by default. To accept clients from other hosts or containers on a private network, set `DATABASE_BIND_ADDRESS` (e.g. `0.0.0.0`; never publish the port on an untrusted network). Connect with `jdbc:h2:tcp://<host>:$DATABASE_TCP_PORT/traderx`.
 
 Log in with `$DATABASE_DBUSER` / `$DATABASE_DBPASS`.
 
