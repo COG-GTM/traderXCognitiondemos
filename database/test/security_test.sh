@@ -114,9 +114,12 @@ if [ -f "$JAR" ] && command -v java >/dev/null; then
       [ -n "${REQUIRE_WEB_NETWORK_CHECK:-}" ] && fail "$msg" || echo "SKIP: $msg"
     fi
     kill -- -"$SERVER_PID" 2>/dev/null; SERVER_PID=
+  else
+    [ -n "${REQUIRE_WEB_NETWORK_CHECK:-}" ] && fail "network checks (no non-loopback host address)" || echo "SKIP: network checks (no non-loopback host address)"
   fi
 else
-  echo "SKIP: integration checks (no H2 jar at $JAR; run ./gradlew build in database/)"
+  msg="integration checks (no H2 jar at $JAR or no java; run ./gradlew build in database/)"
+  [ -n "${REQUIRE_WEB_NETWORK_CHECK:-}" ] && fail "$msg" || echo "SKIP: $msg"
 fi
 
 if [ $FAILURES -ne 0 ]; then echo "$FAILURES database security test(s) failed"; exit 1; fi
