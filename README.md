@@ -106,7 +106,7 @@ Once you have cloned the repository locally or once your Codespace has started, 
 grep -qs '^DATABASE_DBPASS=' .env || (umask 077; printf '\nDATABASE_DBPASS=%s\n' "$(openssl rand -hex 16)" >> .env) && chmod 600 .env
 docker compose up
 ```
-The database is only reachable from the other containers; its ports are not published on the host.
+The database ports are not published on the host's network interfaces, so other machines cannot reach it. Processes on the Docker host itself can still reach the container's bridge address, which is why the password is required.
 On first run this will build all of the containers from the project specific Dockerfile's and then start them in the correct sequence.
 
 The Docker containers are configured via Docker Compose to connect to a shred virtual network enabling them to communciate whether running on your local computer or via a Codespace.

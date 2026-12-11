@@ -12,7 +12,7 @@ This uses H2 Java-based database as a standalone server and initializes with an 
 The username comes from `$DATABASE_DBUSER` (default `sa`). The password comes from `$DATABASE_DBPASS`, which has no default: `run.sh` refuses to start if it is unset, shorter than 12 characters, `sa`, or equal to the username. Supply it from a secret (for docker compose, set it in an untracked `.env` file next to `docker-compose.yml`; for Kubernetes, see `gitops/local/traderx/database.env.example`). The services that use the database (account-service, position-service, trade-processor) read the same `$DATABASE_DBPASS`.
 
 ## Network exposure
-The listeners bind to `$DATABASE_BIND_ADDRESS`, which defaults to `127.0.0.1`, so only local clients can connect. The PostgreSQL listener is not started, and the web console only accepts local connections. In docker compose and Kubernetes the database is reachable only from the internal network: `DATABASE_BIND_ADDRESS=0.0.0.0` is set there so the other services can reach the TCP listener, and no database port is published on the host.
+The listeners bind to `$DATABASE_BIND_ADDRESS`, which defaults to `127.0.0.1`, so only local clients can connect. The PostgreSQL listener is not started, and the web console only accepts local connections. In docker compose and Kubernetes `DATABASE_BIND_ADDRESS=0.0.0.0` is set so the other services can reach the TCP listener, and no database port is published on the host's interfaces. Other machines cannot connect, but anything on the container network (including the Docker host via the bridge address, or other pods in the cluster) can reach the TCP listener and must present `$DATABASE_DBPASS`.
 
 ## Default Port Numbers
 | Protocol | Port Number |
