@@ -13,11 +13,15 @@ public class PubSubConfig {
     @Value("${trade.feed.address}")
     private String tradeFeedAddress;
 
+    @Value("${trade.feed.token}")
+    private String tradeFeedToken;
+
     @Bean 
     public Publisher<TradeOrder> tradePublisher() {
         SocketIOJSONPublisher<TradeOrder> publisher = new SocketIOJSONPublisher<TradeOrder>(){};
         publisher.setTopic("/trades");
         publisher.setSocketAddress(tradeFeedAddress);
+        publisher.setAuthToken(tradeFeedToken);
         return publisher;
     }
 

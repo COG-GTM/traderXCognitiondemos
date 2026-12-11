@@ -101,10 +101,13 @@ To do this
 
 As of writing, personal Github accounts receive 120 free core hours per month for using Codespaces, see the most recent details [here](https://docs.github.com/en/billing/managing-billing-for-github-codespaces/about-billing-for-github-codespaces#monthly-included-storage-and-core-hours-for-personal-accounts) 
 
-Once you have cloned the repository locally or once your Codespace has started, from the root traderX directory run
+Once you have cloned the repository locally or once your Codespace has started, create a `.env` file (git-ignored) in the root traderX directory with two distinct trade-feed service tokens, then run Docker Compose:
 ```
+echo "TRADE_FEED_TRADE_SERVICE_TOKEN=$(openssl rand -hex 32)" > .env
+echo "TRADE_FEED_TRADE_PROCESSOR_TOKEN=$(openssl rand -hex 32)" >> .env
 docker compose up
 ```
+The trade-feed only accepts orders on `/trades` from trade-service and trade/position updates from trade-processor, each authenticated by its token. Browsers connect without a token as read-only viewers of `/accounts/<id>/trades` and `/accounts/<id>/positions`, and only from the origins in `TRADE_FEED_ALLOWED_ORIGINS`. On Kubernetes, create the tokens as a secret before deploying: `kubectl -n traderx create secret generic trade-feed-tokens --from-literal=trade-service-token=$(openssl rand -hex 32) --from-literal=trade-processor-token=$(openssl rand -hex 32)`.
 On first run this will build all of the containers from the project specific Dockerfile's and then start them in the correct sequence.
 
 The Docker containers are configured via Docker Compose to connect to a shred virtual network enabling them to communciate whether running on your local computer or via a Codespace.

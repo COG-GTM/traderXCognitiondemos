@@ -18,7 +18,7 @@
   <body>
     <ul id="messages"></ul>
     <form id="form" action="">
-      <input title="Send Message" id="input" autocomplete="off" /><button>Send</button>
+      <input title="Account topic" id="input" placeholder="/accounts/22214/trades" autocomplete="off" /><button>Subscribe</button>
     </form>
     <script src="/socket.io/socket.io.js"></script>
 
@@ -39,7 +39,9 @@
       form.addEventListener('submit', function(e) {
         e.preventDefault();
         if (input.value) {
-          socket.emit(PUBLISH, { topic:'/chat',payload:{message:input.value}});
+          // Read-only inspector: subscribe to an account topic, e.g. /accounts/22214/trades
+          const topic = input.value;
+          socket.emit(SUBSCRIBE, topic, (res) => addMessage('SUBSCRIBE ' + topic, res));
           input.value = '';
         }
       });
@@ -54,11 +56,9 @@
         addMessage(data.topic||'GENERAL',data);
       });
 
-      socket.emit(SUBSCRIBE,"/*");
       
       // Example:
       // socket.emit(SUBSCRIBE,"/accounts/12345/trades");
-      // socket.emit(SUBSCRIBE,"/chat");
       // socket.emit(SUBSCRIBE,"/accounts/12345/positions");
       
       

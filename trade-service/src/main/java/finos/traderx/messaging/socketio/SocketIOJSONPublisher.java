@@ -1,6 +1,7 @@
 package finos.traderx.messaging.socketio;
 
 import java.net.URI;
+import java.util.Map;
 
 import org.json.JSONObject;
 import org.slf4j.LoggerFactory;
@@ -25,8 +26,19 @@ public abstract class SocketIOJSONPublisher<T> implements Publisher<T>, Initiali
     private static ObjectMapper objectMapper = new ObjectMapper()
             .setSerializationInclusion(JsonInclude.Include.NON_NULL);
 
+    private String authToken;
+
+    /** Service token sent in the Socket.IO handshake so trade-feed can authenticate this client. */
+    public void setAuthToken(String token) {
+        authToken = token;
+    }
+
     protected IO.Options getIOOptions() {
-        return new IO.Options();
+        IO.Options options = new IO.Options();
+        if (authToken != null && !authToken.isBlank()) {
+            options.auth = Map.of("token", authToken);
+        }
+        return options;
     }
 
     org.slf4j.Logger log = LoggerFactory.getLogger(this.getClass().getName());
