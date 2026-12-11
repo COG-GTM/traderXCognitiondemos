@@ -55,7 +55,7 @@ services:
     environment:
       - TRADE_FEED_TRADE_SERVICE_TOKEN=${TRADE_FEED_TRADE_SERVICE_TOKEN:?set trade-feed service tokens in .env, see README}
       - TRADE_FEED_TRADE_PROCESSOR_TOKEN=${TRADE_FEED_TRADE_PROCESSOR_TOKEN:?set trade-feed service tokens in .env, see README}
-      - TRADE_FEED_ALLOWED_ORIGINS=http://${TRADERX_FQDN:-localhost}:8080,http://${TRADERX_FQDN:-localhost}:18093,http://${TRADERX_FQDN:-localhost}:18094
+      - TRADE_FEED_ALLOWED_ORIGINS=${TRADE_FEED_ALLOWED_ORIGINS:-http://${TRADERX_FQDN:-localhost}:8080,http://${TRADERX_FQDN:-localhost}:18093,http://${TRADERX_FQDN:-localhost}:18094}
     volumes:
       # Mount the root folder that contains .git
       - .:/workspace:cached
