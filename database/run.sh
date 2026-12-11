@@ -42,4 +42,4 @@ echo '--------------------------------------------------------------------------
 java -cp "$DATABASE_H2JAR" org.h2.tools.RunScript -url "jdbc:h2:$DATABASE_DATA_DIR/$DATABASE_DBNAME;DATABASE_TO_UPPER=TRUE;TRACE_LEVEL_SYSTEM_OUT=3" -user "$DATABASE_DBUSER" -password "$DATABASE_DBPASS" -script initialSchema.sql || exit 1
 echo 'Starting Database Server - DB logs below'
 echo '---------------------------------------------------------------------------'
-exec java "-Dh2.bindAddress=$DATABASE_BIND_ADDRESS" -jar "$DATABASE_H2JAR" -baseDir "$DATABASE_DATA_DIR" -tcp -tcpPort "$DATABASE_TCP_PORT" "${TCP_REMOTE_FLAGS[@]}" -web -webPort "$DATABASE_WEB_PORT" -webExternalNames "$DATABASE_WEB_HOSTNAMES"
+exec java "-Dh2.bindAddress=$DATABASE_BIND_ADDRESS" -jar "$DATABASE_H2JAR" -baseDir "$DATABASE_DATA_DIR" -tcp -tcpPort "$DATABASE_TCP_PORT" "${TCP_REMOTE_FLAGS[@]}" -web -webPort "$DATABASE_WEB_PORT" -properties null -webExternalNames "$DATABASE_WEB_HOSTNAMES"
