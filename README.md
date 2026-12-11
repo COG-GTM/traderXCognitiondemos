@@ -71,6 +71,12 @@ export TRADE_PROCESSOR_SERVICE_PORT=18091
 export TRADING_SERVICE_PORT=18092
 export WEB_SERVICE_ANGULAR_PORT=18093  #Angular
 export WEB_SERVICE_REACT_PORT=18094  #React
+# trade-feed requires two distinct service tokens (at least 32 chars each) and will not start without them:
+export TRADE_FEED_TRADE_SERVICE_TOKEN=$(openssl rand -hex 32)
+export TRADE_FEED_TRADE_PROCESSOR_TOKEN=$(openssl rand -hex 32)
+# trade-service and trade-processor each read their own token from TRADE_FEED_SERVICE_TOKEN:
+export TRADE_FEED_SERVICE_TOKEN=$TRADE_FEED_TRADE_SERVICE_TOKEN   # when starting trade-service
+# export TRADE_FEED_SERVICE_TOKEN=$TRADE_FEED_TRADE_PROCESSOR_TOKEN # when starting trade-processor
 ```
 
 The recommended starting sequence to let everything find what it needs is:
@@ -107,7 +113,7 @@ echo "TRADE_FEED_TRADE_SERVICE_TOKEN=$(openssl rand -hex 32)" > .env
 echo "TRADE_FEED_TRADE_PROCESSOR_TOKEN=$(openssl rand -hex 32)" >> .env
 docker compose up
 ```
-The trade-feed only accepts orders on `/trades` from trade-service and trade/position updates from trade-processor, each authenticated by its token. Browsers connect without a token as read-only viewers of `/accounts/<id>/trades` and `/accounts/<id>/positions`, and only from the origins in `TRADE_FEED_ALLOWED_ORIGINS`. On Kubernetes, create the tokens as a secret before deploying: `kubectl -n traderx create secret generic trade-feed-tokens --from-literal=trade-service-token=$(openssl rand -hex 32) --from-literal=trade-processor-token=$(openssl rand -hex 32)`.
+The trade-feed only accepts orders on `/trades` from trade-service and trade/position updates from trade-processor, each authenticated by its token. Browsers connect without a token as read-only viewers of `/accounts/<id>/trades` and `/accounts/<id>/positions`, and only from the origins in `TRADE_FEED_ALLOWED_ORIGINS`. On Kubernetes, create the namespace and the token secret before deploying (so Tilt/pods can start): `kubectl create namespace traderx --dry-run=client -o yaml | kubectl apply -f - && kubectl -n traderx create secret generic trade-feed-tokens --from-literal=trade-service-token=$(openssl rand -hex 32) --from-literal=trade-processor-token=$(openssl rand -hex 32)`.
 On first run this will build all of the containers from the project specific Dockerfile's and then start them in the correct sequence.
 
 The Docker containers are configured via Docker Compose to connect to a shred virtual network enabling them to communciate whether running on your local computer or via a Codespace.
