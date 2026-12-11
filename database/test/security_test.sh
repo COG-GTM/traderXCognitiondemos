@@ -13,7 +13,7 @@ pass() { echo "PASS: $1"; }
 fail() { echo "FAIL: $1"; FAILURES=$((FAILURES + 1)); }
 
 WORK="$(mktemp -d)"
-trap 'kill "${SERVER_PID:-}" 2>/dev/null; rm -rf "$WORK"' EXIT
+trap '[ -n "${SERVER_PID:-}" ] && kill -- -"$SERVER_PID" 2>/dev/null; rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/bin"
 cat > "$WORK/bin/java" <<'STUB'
 #!/bin/bash
@@ -68,7 +68,7 @@ if [ -f "$JAR" ] && command -v java >/dev/null; then
   JAR="$(cd "$(dirname "$JAR")" && pwd)/$(basename "$JAR")"
   PORT=$((20000 + RANDOM % 20000))
   (cd "$DB_DIR" && DATABASE_H2JAR="$JAR" DATABASE_DBPASS="$STRONG_PASS" DATABASE_DATA_DIR="$WORK/real" \
-    DATABASE_TCP_PORT=$PORT DATABASE_WEB_PORT=$((PORT + 1)) bash ./run.sh > "$WORK/server.log" 2>&1) &
+    DATABASE_TCP_PORT=$PORT DATABASE_WEB_PORT=$((PORT + 1)) exec setsid bash ./run.sh > "$WORK/server.log" 2>&1) &
   SERVER_PID=$!
   shell() { timeout 20 java -cp "$JAR" org.h2.tools.Shell -url "jdbc:h2:tcp://$1:$PORT/traderx" -user sa -password "$2" -sql "SELECT COUNT(*) FROM ACCOUNTS" 2>&1; }
   for _ in $(seq 1 60); do shell 127.0.0.1 "$STRONG_PASS" >/dev/null && break; sleep 1; done
@@ -79,7 +79,7 @@ if [ -f "$JAR" ] && command -v java >/dev/null; then
     out="$(shell "$HOST_IP" "$STRONG_PASS")"
     echo "$out" | grep -q '^[0-9]' && fail "non-loopback client ($HOST_IP) connected" || pass "non-loopback client ($HOST_IP) is refused"
   fi
-  kill "$SERVER_PID" 2>/dev/null
+  kill -- -"$SERVER_PID" 2>/dev/null; SERVER_PID=
 else
   echo "SKIP: integration checks (no H2 jar at $JAR; run ./gradlew build in database/)"
 fi
