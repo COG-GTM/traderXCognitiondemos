@@ -109,7 +109,8 @@ if [ -f "$JAR" ] && command -v java >/dev/null; then
       web="$(web_get "$WEB_IP" $((PORT + 1)))"
       echo "$web" | grep -qi "remote connections.*disabled" && pass "web console refuses network clients ($WEB_IP) even with saved webAllowOthers=true" || fail "web console did not refuse a network client ($WEB_IP): $(echo "$web" | sed 's/<[^>]*>//g' | head -c 300)"
     else
-      echo "SKIP: web console network check (H2 treats every host address as local: $WEB_IPS)"
+      msg="web console network check (H2 treats every host address as local: $(echo $WEB_IPS))"
+      [ -n "${REQUIRE_WEB_NETWORK_CHECK:-}" ] && fail "$msg" || echo "SKIP: $msg"
     fi
     kill -- -"$SERVER_PID" 2>/dev/null; SERVER_PID=
   fi

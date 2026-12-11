@@ -29,5 +29,13 @@ jobs:
       - name: Build H2 jar
         run: ./gradlew build
         working-directory: database
+      # H2 treats the runner's own hostname address as local; add a second address so the web console check sees a remote client
+      - name: Add a second host address
+        run: |
+          sudo ip link add traderx0 type dummy
+          sudo ip addr add 192.0.2.10/32 dev traderx0
+          sudo ip link set traderx0 up
       - name: Run database security regression tests
         run: bash database/test/security_test.sh
+        env:
+          REQUIRE_WEB_NETWORK_CHECK: '1'
