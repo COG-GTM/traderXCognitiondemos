@@ -60,7 +60,7 @@ In order to get things working together, it is recommended to select a range of 
 
 ```bash
 export DATABASE_TCP_PORT=18082
-export DATABASE_PG_PORT=18083
+export DATABASE_DBPASS='<a strong password, at least 12 characters>'
 export DATABASE_WEB_PORT=18084
 export REFERENCE_DATA_SERVICE_PORT=18085
 export TRADE_FEED_PORT=18086
@@ -101,10 +101,12 @@ To do this
 
 As of writing, personal Github accounts receive 120 free core hours per month for using Codespaces, see the most recent details [here](https://docs.github.com/en/billing/managing-billing-for-github-codespaces/about-billing-for-github-codespaces#monthly-included-storage-and-core-hours-for-personal-accounts) 
 
-Once you have cloned the repository locally or once your Codespace has started, from the root traderX directory run
+Once you have cloned the repository locally or once your Codespace has started, from the root traderX directory, set a database password (at least 12 characters, not `sa`) in an untracked `.env` file and run
 ```
+grep -qs '^DATABASE_DBPASS=' .env || (umask 077; printf '\nDATABASE_DBPASS=%s\n' "$(openssl rand -hex 16)" >> .env) && chmod 600 .env
 docker compose up
 ```
+The database ports are not published on the host's network interfaces, so other machines cannot reach it. Processes on the Docker host itself can still reach the container's bridge address, which is why the password is required.
 On first run this will build all of the containers from the project specific Dockerfile's and then start them in the correct sequence.
 
 The Docker containers are configured via Docker Compose to connect to a shred virtual network enabling them to communciate whether running on your local computer or via a Codespace.
@@ -183,10 +185,11 @@ Check your cluster is running using the epic tool `k9s` - https://k9scli.io/
 
 ### Start Tilt
 
-This command will build and start all locally built applications and deploy them to your local K8s environment.
+This command will build and start all locally built applications and deploy them to your local K8s environment. First create the gitignored database secret file (see `gitops/local/traderx/database.env.example`):
 
 ```
 cd ./gitops/local/
+[ -f traderx/database.env ] || (umask 077; echo "DATABASE_DBPASS=$(openssl rand -hex 16)" > traderx/database.env)
 tilt up
 ```
 
