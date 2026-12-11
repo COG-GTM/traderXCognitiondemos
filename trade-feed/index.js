@@ -12,7 +12,7 @@ const log = winston.createLogger({
 
 // command names
 const SUBSCRIBE = "subscribe";
-const UNSUBSCRIBE = "unsubscribe";
+const UNSUBSCRIBE = "unusbscribe";
 const PUBLISH = "publish";
 
 function wrapMessage( sender, topic, payloadType, payload){
