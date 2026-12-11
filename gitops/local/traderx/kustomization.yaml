@@ -20,5 +20,3 @@ secretGenerator:
  - name: traderx-database
    envs:
     - database.env
-generatorOptions:
-  disableNameSuffixHash: true
