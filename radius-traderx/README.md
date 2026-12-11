@@ -18,17 +18,22 @@ rad init
 
 >Select `Yes` when prompted to setup an application in the current directory
 
+The template needs a database password (`databasePassword`, at least 12 characters, not `sa`). Supply it from your secret store, e.g.:
+```bash
+export TRADERX_DB_PASSWORD="$(openssl rand -hex 16)"
+```
+
 To deploy and run the app in your local environment:
 ```bash
-rad run traderx.bicep
+rad run traderx.bicep --parameters databasePassword="$TRADERX_DB_PASSWORD"
 ```
 
 If you have an Azure environment set up, you can deploy the app there as well (in this example the Azure environment is associated with the `prod-azure` workspace):
 ```bash
-rad deploy traderx.bicep -w prod-azure
+rad deploy traderx.bicep -w prod-azure --parameters databasePassword="$TRADERX_DB_PASSWORD"
 ```
 
 If you have an AWS environment set up, you can deploy the app there as well (in this example the AWS environment is associated with the `prod-aws` workspace):
 ```bash
-rad deploy traderx.bicep -w prod-aws
+rad deploy traderx.bicep -w prod-aws --parameters databasePassword="$TRADERX_DB_PASSWORD"
 ```

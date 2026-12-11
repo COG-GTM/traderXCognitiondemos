@@ -185,10 +185,11 @@ Check your cluster is running using the epic tool `k9s` - https://k9scli.io/
 
 ### Start Tilt
 
-This command will build and start all locally built applications and deploy them to your local K8s environment.
+This command will build and start all locally built applications and deploy them to your local K8s environment. First create the gitignored database secret file (see `gitops/local/traderx/database.env.example`):
 
 ```
 cd ./gitops/local/
+echo "DATABASE_DBPASS=$(openssl rand -hex 16)" > traderx/database.env
 tilt up
 ```
 
