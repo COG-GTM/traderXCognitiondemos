@@ -80,6 +80,18 @@ if [ -f "$JAR" ] && command -v java >/dev/null; then
     echo "$out" | grep -q '^[0-9]' && fail "non-loopback client ($HOST_IP) connected" || pass "non-loopback client ($HOST_IP) is refused"
   fi
   kill -- -"$SERVER_PID" 2>/dev/null; SERVER_PID=
+
+  # Compose/Kubernetes mode: other containers on the private network must still connect with the configured password
+  if [ -n "$HOST_IP" ]; then
+    PORT=$((PORT + 2))
+    (cd "$DB_DIR" && DATABASE_H2JAR="$JAR" DATABASE_DBPASS="$STRONG_PASS" DATABASE_DATA_DIR="$WORK/real-net" DATABASE_BIND_ADDRESS=0.0.0.0 \
+      DATABASE_TCP_PORT=$PORT DATABASE_WEB_PORT=$((PORT + 1)) exec setsid bash ./run.sh > "$WORK/server-net.log" 2>&1) &
+    SERVER_PID=$!
+    for _ in $(seq 1 60); do shell "$HOST_IP" "$STRONG_PASS" | grep -q '^[0-9]' && break; sleep 1; done
+    shell "$HOST_IP" "$STRONG_PASS" | grep -q '^[0-9]' && pass "network client ($HOST_IP) with the configured password connects when DATABASE_BIND_ADDRESS=0.0.0.0" || fail "network client cannot connect when DATABASE_BIND_ADDRESS=0.0.0.0: $(tail -5 "$WORK/server-net.log")"
+    shell "$HOST_IP" sa | grep -qi 'Wrong user name or password' && pass "sa/sa login from the network is rejected" || fail "sa/sa login from the network was not rejected"
+    kill -- -"$SERVER_PID" 2>/dev/null; SERVER_PID=
+  fi
 else
   echo "SKIP: integration checks (no H2 jar at $JAR; run ./gradlew build in database/)"
 fi
