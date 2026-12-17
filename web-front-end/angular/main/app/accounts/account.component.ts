@@ -79,6 +79,12 @@ export class AccountComponent implements OnInit {
     onUpdate(account: Account) {
         this.accountBehaviorSubject.next(account?.id);
         this.selectedAccount = account;
+        const row = this.gridApi?.getRowNode(`Account-${account?.id}`);
+        if (row) {
+            row.setSelected(true, true);
+        } else {
+            this.gridApi?.deselectAll();
+        }
     }
 
     onSelectionChanged() {
