@@ -74,15 +74,11 @@ describe('TradeComponent', () => {
         expect(component.stocks.length).toEqual(5);
     });
 
-    it('should open and close ticket on click', async () => {
+    it('should open ticket on click', async () => {
         component.accountModel = accounts[0];
         spyOn(component, 'openTicket');
-        spyOn(component, 'closeTicket');
         fixture.nativeElement.querySelector('#createTicketBtn').click();
         expect(component.openTicket).toHaveBeenCalled();
-        // TODO: need to check how to test bootstrap modal in jasmine
-        // fixture.nativeElement.click();
-        // expect(component.closeTicket).toHaveBeenCalled();
     });
 
 });
