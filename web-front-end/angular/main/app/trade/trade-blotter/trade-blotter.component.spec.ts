@@ -69,7 +69,7 @@ describe('TradeBlotterComponent', () => {
     it('should update an existing trade row from the feed instead of adding one', async () => {
         component.ngOnChanges({ account: { currentValue: dummyAccounts[0] } } as any);
         fixture.detectChanges();
-        while (component.gridApi?.getDisplayedRowCount() !== 2) {
+        for (let attempt = 0; attempt < 200 && component.gridApi?.getDisplayedRowCount() !== 2; attempt++) {
             await new Promise((resolve) => setTimeout(resolve, 10));
         }
         (component as any).update({ ...trades[0], state: 'Settled' });

@@ -51,7 +51,7 @@ describe('PositionBlotterComponent', () => {
   });
 
   it('should update an existing position row instead of adding one', async () => {
-    while (component.gridApi?.getDisplayedRowCount() !== 2) {
+    for (let attempt = 0; attempt < 200 && component.gridApi?.getDisplayedRowCount() !== 2; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
     component.update({ ...positions[0], quantity: 999 });
