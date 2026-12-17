@@ -2,6 +2,14 @@ import { Injectable } from '@angular/core';
 import { environment } from 'main/environments/environment';
 import { io, Socket } from "socket.io-client";
 
+export interface FeedMessage<T = unknown> {
+    type: string;
+    from: string;
+    topic: string;
+    date: number;
+    payload: T;
+}
+
 @Injectable({
     providedIn: 'root'
 })
@@ -28,9 +36,9 @@ export class TradeFeedService {
         console.log('Trade feed is disconnected, connection id was ' + this.socket.id);
     }
 
-    public subscribe(topic: string, callback: (...args: any[]) => void) {
+    public subscribe<T>(topic: string, callback: (payload: T) => void) {
        
-        const callbackFn = (args: any) => {
+        const callbackFn = (args: FeedMessage<T>) => {
             console.log("received message -> "+ JSON.stringify(args));
             if (args.from !== 'System' && args.topic === topic) {
                 callback(args.payload);
@@ -44,7 +52,7 @@ export class TradeFeedService {
         }
     }
 
-    public unSubscribe(topic: string, callback: (...args: any[]) => void) {
+    public unSubscribe<T>(topic: string, callback: (message: FeedMessage<T>) => void) {
         console.log('unsubscribing' + topic)
         this.socket.emit('unsubscribe', topic);
         this.socket.off('publish', callback)

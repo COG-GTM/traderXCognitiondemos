@@ -8,6 +8,12 @@ import { ActionButtonsProps, PeopleData } from "./types";
 import { MatchingPeople } from "../AccountsDropdown";
 import { Environment } from '../env';
 
+interface AccountUserFormData {
+	fullName?: string;
+	username?: string;
+	displayName?: string;
+}
+
 export const CreateAccountUser = (
 	{accountId}:ActionButtonsProps
 	) => {
@@ -39,8 +45,8 @@ export const CreateAccountUser = (
 	const handleOpen = () => setOpen(true);
 	const log = (type:string) => console.log.bind(console, type);
 
-	const onSubmit = async (data: IChangeEvent<any>, _event: FormEvent<any>) => {
-		const accountDetails = data.formData;
+	const onSubmit = async (data: IChangeEvent<AccountUserFormData>, _event: FormEvent) => {
+		const accountDetails = data.formData ?? {};
 		try {
 				await fetch(`${Environment.account_service_url}/accountuser/`, {
 					method: 'POST',
@@ -57,15 +63,15 @@ export const CreateAccountUser = (
 		}
 	}
 
-	const onChange = useCallback(async (data: IChangeEvent<any>) => {
+	const onChange = useCallback(async (data: IChangeEvent<AccountUserFormData>) => {
 		let json:PeopleData[];
 		console.log(data.formData)
 			try {
-					const response = await fetch(`${Environment.people_service_url}/People/GetMatchingPeople?SearchText=${data.formData.fullName}`);
+					const response = await fetch(`${Environment.people_service_url}/People/GetMatchingPeople?SearchText=${data.formData?.fullName}`);
 					json = await response.json();
 					setMatchingPeople([]);
-					json.forEach((data:any) => {
-						setMatchingPeople((prevData:MatchingPeople[]) => [...prevData, data.fullName])
+					json.forEach((data:PeopleData) => {
+						setMatchingPeople((prevData:MatchingPeople[]) => [...prevData, { fullName: data.fullName }])
 					})
 			} catch (error) {
 				return error;

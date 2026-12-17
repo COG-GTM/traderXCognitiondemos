@@ -8,7 +8,7 @@ import { socket } from '../socket';
 import { GetPositions, GetTrades } from '../hooks';
 import { CreateAccount, CreateAccountUser, CreateTradeButton } from '../ActionButtons';
 import { ColDef } from 'ag-grid-community';
-import { PositionData, TradeData } from './types';
+import { FeedMessage, PositionData, TradeData } from './types';
 import { AccountsDropdown } from '../AccountsDropdown';
 
 const PUBLISH='publish';
@@ -28,17 +28,18 @@ export const Datatable = () => {
 	const positionData = GetPositions(selectedId);
 	const tradeData = GetTrades(selectedId);
 
-	const handleChange = useCallback((event:SelectChangeEvent<any>) => {
+	const handleChange = useCallback((event:SelectChangeEvent<string>) => {
 		socket.off(PUBLISH);
 		if (selectedId !== 0){
 			socket.emit(UNSUBSCRIBE,`/accounts/${selectedId}/trades`);
 			socket.emit(UNSUBSCRIBE,`/accounts/${selectedId}/positions`);
 		}
-		setSelectedId(event.target.value);
+		// MUI yields '' for None; the hooks send it as-is to hit the all-accounts endpoints.
+		setSelectedId(event.target.value as unknown as number);
 		setCurrentAccount(event.target.value);
 		socket.emit(SUBSCRIBE,`/accounts/${event.target.value}/trades`);
 		socket.emit(SUBSCRIBE,`/accounts/${event.target.value}/positions`);
-		socket.on(PUBLISH, (data:any) => {
+		socket.on(PUBLISH, (data:FeedMessage<TradeData & PositionData>) => {
 			if (data.topic === `/accounts/${event.target.value}/trades`) {
 				console.log("INCOMING TRADE DATA: ", data);
 				setTradeRowData((current: TradeData[]) => [...current, data.payload]);

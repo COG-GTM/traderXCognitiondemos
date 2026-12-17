@@ -42,8 +42,8 @@ describe('Account add/update tests', () => {
     fixture.detectChanges();
     comp.add();
 
-    expect(comp.accountResponse.success).toBe(true);
-    expect(comp.accountResponse.msg).toBe('Account added successfully!');
+    expect(comp.accountResponse?.success).toBe(true);
+    expect(comp.accountResponse?.msg).toBe('Account added successfully!');
     expect(comp.update.emit).toHaveBeenCalled();
   });
 
@@ -53,8 +53,8 @@ describe('Account add/update tests', () => {
     fixture.detectChanges();
     comp.add();
 
-    expect(comp.accountResponse.success).toBe(true);
-    expect(comp.accountResponse.msg).toBe('Account updated successfully!');
+    expect(comp.accountResponse?.success).toBe(true);
+    expect(comp.accountResponse?.msg).toBe('Account updated successfully!');
     expect(comp.update.emit).toHaveBeenCalled();
   });
 

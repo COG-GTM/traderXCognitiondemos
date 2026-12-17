@@ -14,9 +14,9 @@ import { TradeFeedService } from 'main/app/service/trade-feed.service';
 export class PositionBlotterComponent implements OnChanges, OnDestroy {
   @Input() account?: Account;
   positions$: Observable<Position[]>;
-  positions: any = [];
+  positions: Position[] = [];
   gridApi: GridApi;
-  pendingPosition: any[] = [];
+  pendingPosition: Position[] = [];
   isPending = true;
   socketUnSubscribeFn: Function;
 
@@ -49,7 +49,7 @@ export class PositionBlotterComponent implements OnChanges, OnDestroy {
 
 
       this.socketUnSubscribeFn?.();
-      this.socketUnSubscribeFn = this.tradeFeed.subscribe(`/accounts/${accountId}/positions`, (data: any) => {
+      this.socketUnSubscribeFn = this.tradeFeed.subscribe(`/accounts/${accountId}/positions`, (data: Position) => {
         console.log('Position blotter feed...', data);
         this.updatePosition(data);
       });
@@ -62,7 +62,7 @@ export class PositionBlotterComponent implements OnChanges, OnDestroy {
     this.isPending = false;
   }
 
-  updatePosition(data: any) {
+  updatePosition(data: Position) {
     if (this.isPending) {
       this.pendingPosition.push(data);
     } else {
@@ -70,7 +70,7 @@ export class PositionBlotterComponent implements OnChanges, OnDestroy {
     }
   }
 
-  update(data: any) {
+  update(data: Position) {
     const row = this.gridApi.getRowNode(data.security);
     let positionData;
     if (row) {
@@ -96,7 +96,7 @@ export class PositionBlotterComponent implements OnChanges, OnDestroy {
     this.gridApi = params.api;
   }
 
-  getRowId(params: GetRowIdParams<any>):string {
+  getRowId(params: GetRowIdParams<Position>):string {
     return `Position-${params.data.security}`;
   }
 

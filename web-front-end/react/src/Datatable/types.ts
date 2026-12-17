@@ -17,3 +17,11 @@ export interface PositionData {
 	quantity: number;
 	updated: Date;
 }
+
+export interface FeedMessage<T = unknown> {
+	type: string;
+	from: string;
+	topic: string;
+	date: number;
+	payload: T;
+}

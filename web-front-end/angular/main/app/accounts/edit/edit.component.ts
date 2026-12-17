@@ -20,7 +20,7 @@ export class EditAccountComponent {
         return this._account;
     }
     displayName?: string = undefined;
-    accountResponse: any;
+    accountResponse?: { success: unknown; msg: string };
 
     constructor(private accountService: AccountService) { }
 
