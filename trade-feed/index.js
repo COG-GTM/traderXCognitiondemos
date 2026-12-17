@@ -45,7 +45,7 @@ function leaveMessage(user,topic){
 }
 
 function broadcast(from, data) {
-  var message=wrapMessage(from,data.topic,data.type,data.payload);
+  const message=wrapMessage(from,data.topic,data.type,data.payload);
   log.info(`Publish ${data.topic} -> ${JSON.stringify(message)}`);
   io.sockets.in([data.topic, "/*"]).emit(PUBLISH, message);
 }

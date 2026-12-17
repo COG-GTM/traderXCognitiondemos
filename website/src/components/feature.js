@@ -6,7 +6,7 @@ import styles from '../pages/styles.module.css';
 export default function Feature({imageUrl, title, description, about, project, involved}) {
     const imgUrl = useBaseUrl(imageUrl);
 
-    var defined = function(property){
+    const defined = function(property){
         return typeof property !== 'undefined';
     };
 
