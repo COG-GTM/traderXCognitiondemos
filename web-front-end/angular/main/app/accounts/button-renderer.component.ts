@@ -6,10 +6,11 @@ import { Account } from 'main/app/model/account.model';
 type ICellParams = ICellRendererParams & { clicked: (val: Account) => void };
 
 @Component({
-  selector: 'app-btn-cell-renderer',
-  template: `
+    selector: 'app-btn-cell-renderer',
+    template: `
       <button class="btn btn-sm btn-info" (click)="clickHandler()">Update</button>
-    `
+    `,
+    standalone: false
 })
 export class ButtonCellRendererComponent implements ICellRendererAngularComp {
   private params: ICellParams;
