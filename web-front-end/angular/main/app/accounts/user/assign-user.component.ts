@@ -40,7 +40,7 @@ export class AssignUserToAccountComponent implements OnInit {
         );
     }
 
-    comparatorFunction(src: Account, target: Account) {
+    comparatorFunction(src: Account | undefined, target: Account) {
         return src?.id === target?.id;
     }
 
