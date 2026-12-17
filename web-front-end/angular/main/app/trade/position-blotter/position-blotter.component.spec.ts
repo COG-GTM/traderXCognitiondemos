@@ -42,12 +42,21 @@ describe('PositionBlotterComponent', () => {
 
   it('should show given positions in the grid', async () => {
     const columns = fixture.nativeElement.querySelectorAll('.ag-header-cell');
-    const rows = fixture.nativeElement.querySelectorAll('.ag-center-cols-container .ag-row');
+    const rows = fixture.nativeElement.querySelectorAll('.ag-grid-scrolling-rows .ag-row');
     expect(columns.length).toEqual(2);
     expect(rows.length).toEqual(2);
-    const firstRow = rows[0];
-    expect(firstRow.children[0].innerText).toEqual(component.positions[0].security);
-    expect(firstRow.children[1].innerText).toEqual(component.positions[0].quantity.toString());
+    const firstRowCells = rows[0].querySelectorAll('.ag-cell');
+    expect(firstRowCells[0].innerText).toEqual(component.positions[0].security);
+    expect(firstRowCells[1].innerText).toEqual(component.positions[0].quantity.toString());
+  });
+
+  it('should update an existing position row instead of adding one', async () => {
+    for (let attempt = 0; attempt < 200 && component.gridApi?.getDisplayedRowCount() !== 2; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    component.update({ ...positions[0], quantity: 999 });
+    expect(component.gridApi.getDisplayedRowCount()).toEqual(2);
+    expect(component.gridApi.getRowNode(`Position-${positions[0].security}`)!.data.quantity).toEqual(999);
   });
 
 });

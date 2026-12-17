@@ -1,5 +1,6 @@
-import { ColDef, GridApi, GridReadyEvent, Module } from 'ag-grid-community';
-import { Component, OnInit } from '@angular/core';
+import 'main/app/ag-grid.setup';
+import { ColDef, GridApi, GridReadyEvent, GetRowIdParams, Module } from 'ag-grid-community';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AgGridModule } from 'ag-grid-angular';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { AccountService } from '../service/account.service';
@@ -12,7 +13,9 @@ import { UserService } from '../service/user.service';
 @Component({
     selector: 'app-account',
     templateUrl: 'account.component.html',
-    styleUrls: ['account.component.scss']
+    styleUrls: ['account.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class AccountComponent implements OnInit {
     private gridApi!: GridApi;
@@ -76,12 +79,25 @@ export class AccountComponent implements OnInit {
     onUpdate(account: Account) {
         this.accountBehaviorSubject.next(account?.id);
         this.selectedAccount = account;
+        const row = this.gridApi?.getRowNode(`Account-${account?.id}`);
+        if (row) {
+            row.setSelected(true, true);
+        } else {
+            this.gridApi?.deselectAll();
+        }
     }
 
     onSelectionChanged() {
-        const selectedRows = this.gridApi.getSelectedRows() as Account[];
-        this.selectedAccount = selectedRows[0];
-        this.accountBehaviorSubject.next(selectedRows[0].id);
+        const [selectedAccount] = this.gridApi.getSelectedRows() as Account[];
+        if (!selectedAccount) {
+            return;
+        }
+        this.selectedAccount = selectedAccount;
+        this.accountBehaviorSubject.next(selectedAccount.id);
+    }
+
+    getRowId(params: GetRowIdParams<Account>): string {
+        return `Account-${params.data.id}`;
     }
 
     onGridReady(params: GridReadyEvent) {
