@@ -67,7 +67,7 @@ public abstract class SocketIOJSONPublisher<T> implements Publisher<T>, Initiali
             log.debug("PUBLISH->" + obj);
             socket.emit("publish", obj);
         } catch (Exception x) {
-            x.printStackTrace();
+            log.error("Failed to publish message on topic " + topic, x);
         }
     }
 
