@@ -17,7 +17,7 @@ export class TradeComponent implements OnInit {
     accountModel?: Account = undefined;
     stocks: Stock[] = [];
     modalRef?: BsModalRef;
-    createTicketResponse: any;
+    createTicketResponse?: { success?: boolean };
     private account = new Subject<Account>();
 
     constructor(private accountService: AccountService,
@@ -42,7 +42,7 @@ export class TradeComponent implements OnInit {
         return item.displayName;
     }
 
-    openTicket(template: TemplateRef<any>) {
+    openTicket(template: TemplateRef<unknown>) {
         this.modalRef = this.modalService.show(template);
     }
 

@@ -12,12 +12,12 @@ import { map, noop, Observable, Observer, of, switchMap, tap } from 'rxjs';
     templateUrl: 'assign-user.component.html'
 })
 export class AssignUserToAccountComponent implements OnInit {
-    @Input() accounts: any = [];
+    @Input() accounts: Account[] | null = [];
     @Input() account?: Account = undefined;
     users$: Observable<User[]>;
     user?: User = undefined;
     search?: string = undefined;
-    addUserResponse: any;
+    addUserResponse?: { success?: boolean; error?: boolean; msg?: string };
     @Output() update = new EventEmitter<Account>();
     constructor(private userService: UserService, private accountService: AccountService) { }
 

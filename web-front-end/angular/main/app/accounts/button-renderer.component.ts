@@ -1,8 +1,9 @@
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ICellRendererParams } from 'ag-grid-community';
 import { Component, OnDestroy } from '@angular/core';
+import { Account } from 'main/app/model/account.model';
 
-type ICellParams = ICellRendererParams & { clicked: (val: any) => void };
+type ICellParams = ICellRendererParams & { clicked: (val: Account) => void };
 
 @Component({
   selector: 'app-btn-cell-renderer',

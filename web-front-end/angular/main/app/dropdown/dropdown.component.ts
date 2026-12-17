@@ -6,12 +6,12 @@ let id = 0;
     selector: 'app-ngx-dropdown',
     templateUrl: './dropdown.component.html'
 })
-export class DropdownComponent implements OnInit {
-    @Input() items: any[];
+export class DropdownComponent<T> implements OnInit {
+    @Input() items: T[] | null;
     @Input() itemKey: string = 'label';
-    @Input() selectedItem: any;
-    @Input() selectionComparator: (src: any, target: any) => boolean;
-    @Output() selectedItemChange = new EventEmitter();
+    @Input() selectedItem?: T;
+    @Input() selectionComparator: (src: T | undefined, target: T) => boolean;
+    @Output() selectedItemChange = new EventEmitter<T>();
     @Input() placeholder: string = "Please select an item";
     drpId: string;
     drpBtnId: string;
@@ -23,9 +23,13 @@ export class DropdownComponent implements OnInit {
         this.drpBtnId = 'drpbtn' + uid;
     }
 
-    defaultComparator = (src: any, target: any) => src === target;
+    defaultComparator = (src: T | undefined, target: T) => src === target;
 
-    onItemClick(item: any) {
+    label(item: T | undefined): unknown {
+        return (item as Record<string, unknown> | undefined)?.[this.itemKey];
+    }
+
+    onItemClick(item: T) {
         if (!this.selectionComparator(this.selectedItem, item)) {
             this.selectedItemChange.emit(item);
         }

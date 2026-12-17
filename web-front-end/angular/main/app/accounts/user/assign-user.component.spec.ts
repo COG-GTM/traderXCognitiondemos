@@ -64,8 +64,8 @@ describe('Assign user to account tests', () => {
     expect((<any>comp).accountService.addAccountUser).toHaveBeenCalled();
     expect(comp.update.emit).toHaveBeenCalled();
     expect(comp.reset).toHaveBeenCalled();
-    expect(comp.addUserResponse.success).toBe(true);
-    expect(comp.addUserResponse.msg).toBe('User added successfully!');
+    expect(comp.addUserResponse?.success).toBe(true);
+    expect(comp.addUserResponse?.msg).toBe('User added successfully!');
   });
 
   it('should node call account service if user or account is undefined', () => {

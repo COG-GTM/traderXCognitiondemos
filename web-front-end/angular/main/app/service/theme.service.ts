@@ -16,8 +16,10 @@ export class ThemeService {
         console.log('theme service');
         this.currentTheme = this.currentTheme === Themes.ProfessionalDark ? Themes.ProfessionalLight : Themes.ProfessionalDark;
         document.documentElement.className = this.currentTheme;
-        const themeTag: any = document.querySelector('#theme-tag');
-        themeTag.href = `${this.currentTheme}.css`;
+        const themeTag = document.querySelector<HTMLLinkElement>('#theme-tag');
+        if (themeTag) {
+            themeTag.href = `${this.currentTheme}.css`;
+        }
     }
 
 }

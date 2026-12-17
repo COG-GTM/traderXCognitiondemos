@@ -1,11 +1,11 @@
 import { Box, Button,  MenuItem,  Modal, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material"
 import { ChangeEvent, MouseEvent, useCallback, useState } from "react";
 import { style } from "../style";
-import { ActionButtonsProps, Side } from "./types";
+import { ActionButtonsProps, RefData, Side } from "./types";
 import { Environment } from '../env';
 
 export const CreateTradeButton = ({accountId}:ActionButtonsProps) => {
-	const [refData, setRefData] = useState<any>([]);
+	const [refData, setRefData] = useState<RefData[]>([]);
 	const tradeId = Math.floor(Math.random() * 1000000);
 
 	const delay = (ms:number) => new Promise(
@@ -35,12 +35,12 @@ export const CreateTradeButton = ({accountId}:ActionButtonsProps) => {
 			}
 		} catch (error) {
 			console.log(error);
-			setError(error);
+			setError(String(error));
 			return error;
 		}
 	}
 	const [open, setOpen] = useState<boolean>(false);
-	const [error, setError] = useState<any>('');
+	const [error, setError] = useState<string>('');
   const handleClose = () => setOpen(false);
 	const handleOpen = async () => {
 		setOpen(true);
@@ -53,7 +53,7 @@ export const CreateTradeButton = ({accountId}:ActionButtonsProps) => {
 		}
 	}
 
-	const tickerItem = refData.map((option:any) => (
+	const tickerItem = refData.map((option:RefData) => (
 		<MenuItem key={option.ticker} value={option.ticker}>
 			{option.ticker}
 		</MenuItem>
