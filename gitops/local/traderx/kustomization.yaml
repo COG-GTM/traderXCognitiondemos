@@ -13,4 +13,10 @@ resources:
  - ../../base/trade-feed 
  - ../../base/trade-processor
  - ../../base/trade-service
- - ../../base/web-front-end 
+ - ../../base/web-front-end
+
+# The database password is read from database.env (gitignored); copy database.env.example and set a strong value.
+secretGenerator:
+ - name: traderx-database
+   envs:
+    - database.env

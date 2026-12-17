@@ -3,18 +3,27 @@ extension radius
 // Parameters
 param application string
 
+@secure()
+@description('Database password (at least 12 characters, not "sa"); supply from a secret store.')
+param databasePassword string
+
 resource database 'Applications.Core/containers@2023-10-01-preview' = {
   name: 'database'
   properties: {
     application: application
     container: {
       image: 'ghcr.io/finos/traderx/database:latest'
+      env: {
+        DATABASE_BIND_ADDRESS: {
+          value: '0.0.0.0'
+        }
+        DATABASE_DBPASS: {
+          value: databasePassword
+        }
+      }
       ports: {
         tcp: {
           containerPort: 18082
-        }
-        pg:{
-          containerPort: 18083
         }
         web: {
           containerPort: 18084
@@ -84,6 +93,9 @@ resource accountservice 'Applications.Core/containers@2023-10-01-preview' = {
         DATABASE_TCP_HOST: {
           value: database.name
         }
+        DATABASE_DBPASS: {
+          value: databasePassword
+        }
         PEOPLE_SERVICE_HOST: {
           value: peopleservice.name
         }
@@ -114,6 +126,9 @@ resource positionservice 'Applications.Core/containers@2023-10-01-preview' = {
       env: {
         DATABASE_TCP_HOST: {
           value: database.name
+        }
+        DATABASE_DBPASS: {
+          value: databasePassword
         }
       }
     }
@@ -188,6 +203,9 @@ resource tradeprocessor 'Applications.Core/containers@2023-10-01-preview' = {
       env: {
         DATABASE_TCP_HOST: {
           value: database.name
+        }
+        DATABASE_DBPASS: {
+          value: databasePassword
         }
         TRADE_FEED_HOST: {
           value: tradefeed.name
