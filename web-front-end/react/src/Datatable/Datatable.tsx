@@ -34,7 +34,8 @@ export const Datatable = () => {
 			socket.emit(UNSUBSCRIBE,`/accounts/${selectedId}/trades`);
 			socket.emit(UNSUBSCRIBE,`/accounts/${selectedId}/positions`);
 		}
-		setSelectedId(Number(event.target.value));
+		// MUI yields '' for None; the hooks send it as-is to hit the all-accounts endpoints.
+		setSelectedId(event.target.value as unknown as number);
 		setCurrentAccount(event.target.value);
 		socket.emit(SUBSCRIBE,`/accounts/${event.target.value}/trades`);
 		socket.emit(SUBSCRIBE,`/accounts/${event.target.value}/positions`);
