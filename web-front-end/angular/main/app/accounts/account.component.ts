@@ -82,9 +82,12 @@ export class AccountComponent implements OnInit {
     }
 
     onSelectionChanged() {
-        const selectedRows = this.gridApi.getSelectedRows() as Account[];
-        this.selectedAccount = selectedRows[0];
-        this.accountBehaviorSubject.next(selectedRows[0].id);
+        const [selectedAccount] = this.gridApi.getSelectedRows() as Account[];
+        if (!selectedAccount) {
+            return;
+        }
+        this.selectedAccount = selectedAccount;
+        this.accountBehaviorSubject.next(selectedAccount.id);
     }
 
     onGridReady(params: GridReadyEvent) {
