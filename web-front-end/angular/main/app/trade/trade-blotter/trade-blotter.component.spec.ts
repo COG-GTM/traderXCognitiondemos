@@ -66,6 +66,17 @@ describe('TradeBlotterComponent', () => {
 
     });
 
+    it('should update an existing trade row from the feed instead of adding one', async () => {
+        component.ngOnChanges({ account: { currentValue: dummyAccounts[0] } } as any);
+        fixture.detectChanges();
+        while (component.gridApi?.getDisplayedRowCount() !== 2) {
+            await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+        (component as any).update({ ...trades[0], state: 'Settled' });
+        expect(component.gridApi.getDisplayedRowCount()).toEqual(2);
+        expect(component.gridApi.getRowNode(`Trade-${trades[0].id}`)!.data.state).toEqual('Settled');
+    });
+
     it('getRowId should return id from trade data', () => {
         expect(component.getRowId({ data: trades[0] } as any)).toEqual(`Trade-${trades[0].id}`);
     });

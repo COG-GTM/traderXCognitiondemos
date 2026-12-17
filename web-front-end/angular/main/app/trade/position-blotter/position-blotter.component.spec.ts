@@ -50,4 +50,13 @@ describe('PositionBlotterComponent', () => {
     expect(firstRowCells[1].innerText).toEqual(component.positions[0].quantity.toString());
   });
 
+  it('should update an existing position row instead of adding one', async () => {
+    while (component.gridApi?.getDisplayedRowCount() !== 2) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    component.update({ ...positions[0], quantity: 999 });
+    expect(component.gridApi.getDisplayedRowCount()).toEqual(2);
+    expect(component.gridApi.getRowNode(`Position-${positions[0].security}`)!.data.quantity).toEqual(999);
+  });
+
 });
