@@ -10,8 +10,8 @@ EXPOSE 18093
 # RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
 #     && apt-get -y install --no-install-recommends <your-package-list-here>
 
-# [Optional] Uncomment if you want to install an additional version of node using nvm
-ARG EXTRA_NODE_VERSION=18
+# The base image ships Node 22.16; install the latest Node 22 (Angular 22 requires ^22.22.3). nvm makes it the current node.
+ARG EXTRA_NODE_VERSION=22
 RUN su node -c "source /usr/local/share/nvm/nvm.sh && nvm install ${EXTRA_NODE_VERSION}"
 
 # [Optional] Uncomment if you want to install more global node modules
