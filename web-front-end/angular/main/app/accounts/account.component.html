@@ -4,7 +4,7 @@
         <div class="mt-4">
             <h6> Account List </h6>
             <ag-grid-angular #agGrid style="width: 800px; height: 300px;" id="accountgrid"
-                [columnDefs]="columnDefs" [rowSelection]="{ mode: 'singleRow', checkboxes: false, enableClickSelection: 'enableSelection' }" [components]="frameworkComponents"
+                [columnDefs]="columnDefs" [rowSelection]="{ mode: 'singleRow', checkboxes: false, enableClickSelection: 'enableSelection' }" [components]="frameworkComponents" [getRowId]="getRowId"
                 [rowData]="accounts$ | async" (selectionChanged)="onSelectionChanged()"
                 (gridReady)="onGridReady($event)"></ag-grid-angular>
         </div>

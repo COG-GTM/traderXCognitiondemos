@@ -1,5 +1,5 @@
 import 'main/app/ag-grid.setup';
-import { ColDef, GridApi, GridReadyEvent, Module } from 'ag-grid-community';
+import { ColDef, GridApi, GridReadyEvent, GetRowIdParams, Module } from 'ag-grid-community';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AgGridModule } from 'ag-grid-angular';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -88,6 +88,10 @@ export class AccountComponent implements OnInit {
         }
         this.selectedAccount = selectedAccount;
         this.accountBehaviorSubject.next(selectedAccount.id);
+    }
+
+    getRowId(params: GetRowIdParams<Account>): string {
+        return `Account-${params.data.id}`;
     }
 
     onGridReady(params: GridReadyEvent) {
