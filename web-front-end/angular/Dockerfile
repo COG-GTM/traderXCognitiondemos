@@ -1,4 +1,4 @@
-# [Choice] Node.js version (Angular 22 requires Node ^22.22.3 || ^24.15.0): 22-bookworm, 24-bookworm
+# Node.js 22 base (Angular 22 requires Node ^22.22.3 || ^24.15.0; EXTRA_NODE_VERSION below brings it up to the latest 22.x)
 ARG VARIANT=22-bookworm
 FROM mcr.microsoft.com/devcontainers/javascript-node:1-${VARIANT}
 
