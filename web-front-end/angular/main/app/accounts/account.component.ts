@@ -1,3 +1,4 @@
+import 'main/app/ag-grid.setup';
 import { ColDef, GridApi, GridReadyEvent, Module } from 'ag-grid-community';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AgGridModule } from 'ag-grid-angular';

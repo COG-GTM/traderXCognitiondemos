@@ -1,3 +1,4 @@
+import 'main/app/ag-grid.setup';
 import { ColDef, GridApi, GridReadyEvent, GetRowIdParams } from 'ag-grid-community';
 import { Component, Input, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { Account } from 'main/app/model/account.model';
@@ -79,7 +80,7 @@ export class TradeBlotterComponent implements OnChanges, OnDestroy {
     }
 
     private update(data: Trade) {
-        const row = this.gridApi.getRowNode(data.id);
+        const row = this.gridApi.getRowNode(`Trade-${data.id}`);
         let tradeData;
         if (row) {
             tradeData = {

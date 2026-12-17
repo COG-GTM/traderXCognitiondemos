@@ -40,7 +40,7 @@ describe('Account tests', () => {
     await sleep(250);
     fixture.detectChanges();
     expect(element.querySelector('#accountgrid .ag-root-wrapper')).toBeDefined();
-    expect(element.querySelectorAll('#accountgrid .ag-center-cols-container .ag-row').length).toBe(5);
+    expect(element.querySelectorAll('#accountgrid .ag-grid-scrolling-rows .ag-row').length).toBe(5);
     expect(comp.onGridReady).toHaveBeenCalled();
   });
 
@@ -72,16 +72,16 @@ describe('Account tests', () => {
     fixture.detectChanges();
     await sleep(250)
     expect(element.querySelector('#usergrid .ag-root-wrapper')).toBeDefined();
-    expect(element.querySelectorAll('#usergrid .ag-center-cols-container .ag-row').length).toBe(0);
+    expect(element.querySelectorAll('#usergrid .ag-grid-scrolling-rows .ag-row').length).toBe(0);
 
-    const rows = Array.from(element.querySelectorAll('#accountgrid .ag-center-cols-container .ag-row')) as HTMLElement[];
+    const rows = Array.from(element.querySelectorAll('#accountgrid .ag-grid-scrolling-rows .ag-row')) as HTMLElement[];
     console.log(rows[0]);
     rows[0].click();
     fixture.detectChanges();
     await fixture.whenRenderingDone();
 
     expect((<any>comp).accountService.getAccountUsers).toHaveBeenCalled();
-    expect(element.querySelectorAll('#usergrid .ag-center-cols-container .ag-row').length).toBe(1);
+    expect(element.querySelectorAll('#usergrid .ag-grid-scrolling-rows .ag-row').length).toBe(1);
   });
 
   it('should set account on update callback', () => {

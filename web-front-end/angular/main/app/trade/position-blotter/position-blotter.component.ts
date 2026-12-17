@@ -1,3 +1,4 @@
+import 'main/app/ag-grid.setup';
 import { ColDef, GridApi, GridReadyEvent, GetRowIdParams } from 'ag-grid-community';
 import { Component, Input, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { Account } from 'main/app/model/account.model';

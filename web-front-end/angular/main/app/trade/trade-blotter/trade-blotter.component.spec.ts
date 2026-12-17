@@ -51,7 +51,7 @@ describe('TradeBlotterComponent', () => {
         expect(component.trades.length).toEqual(2);
         fixture.detectChanges();
         tick(100)
-        const rows = fixture.nativeElement.querySelectorAll('.ag-center-cols-container .ag-row');
+        const rows = fixture.nativeElement.querySelectorAll('.ag-grid-scrolling-rows .ag-row');
         expect(rows.length).toEqual(2);
         expect(component.pendingTrades.length).toEqual(0);
     }));
