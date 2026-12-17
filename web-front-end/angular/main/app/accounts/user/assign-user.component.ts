@@ -1,5 +1,5 @@
 import { catchError } from 'rxjs/operators';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Account } from 'main/app/model/account.model';
 import { User } from 'main/app/model/user.model';
 import { AccountService } from 'main/app/service/account.service';
@@ -10,6 +10,7 @@ import { map, noop, Observable, Observer, of, switchMap, tap } from 'rxjs';
 @Component({
     selector: 'app-assign-user',
     templateUrl: 'assign-user.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AssignUserToAccountComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Account } from 'main/app/model/account.model';
 import { AccountService } from 'main/app/service/account.service';
 
@@ -6,6 +6,7 @@ import { AccountService } from 'main/app/service/account.service';
     selector: 'app-edit-account',
     templateUrl: 'edit.component.html',
     styleUrls: ['edit.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class EditAccountComponent {

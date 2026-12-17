@@ -1,5 +1,5 @@
 import { ColDef, GridApi, GridReadyEvent, Module } from 'ag-grid-community';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AgGridModule } from 'ag-grid-angular';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { AccountService } from '../service/account.service';
@@ -13,6 +13,7 @@ import { UserService } from '../service/user.service';
     selector: 'app-account',
     templateUrl: 'account.component.html',
     styleUrls: ['account.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AccountComponent implements OnInit {
